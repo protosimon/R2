@@ -29,7 +29,20 @@ def main():
         redirect_uri=REDIRECT_URI,
         scope=SCOPE,
         open_browser=False,
+        cache_path=os.environ.get("SPOTIPY_CACHE_PATH", ".cache"),
     )
+
+    # Non-interactive two-step login:
+    #   --url               print the login URL and exit
+    #   --redirect <URL>    exchange the pasted redirect URL for a token, then export
+    args = sys.argv[1:]
+    if args[:1] == ["--url"]:
+        print(auth.get_authorize_url())
+        return
+    if args[:1] == ["--redirect"] and len(args) > 1:
+        code = auth.parse_response_code(args[1])
+        auth.get_access_token(code, as_dict=False, check_cache=False)
+
     sp = spotipy.Spotify(auth_manager=auth)
 
     rows = []
